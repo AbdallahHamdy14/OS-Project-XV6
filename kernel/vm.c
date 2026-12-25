@@ -143,8 +143,58 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 void
-vmprint(pagetable_t pagetable) {
-  // your code here
+vmprint(pagetable_t pagetable)
+{
+  printf("page table %p\n", (uint64)pagetable);
+
+  for(int i = 0; i < 512; i++){
+    pte_t pte2 = pagetable[i];
+
+    if(pte2 & PTE_V){
+      uint64 va2 = (uint64)i << 30;
+      uint64 pa2 = PTE2PA(pte2);
+
+      for(int j = 0; j < 1; j++)
+        printf("..");
+
+      printf("%p: pte %p pa %p\n", va2, (uint64)pte2, pa2);
+
+      if((pte2 & (PTE_R | PTE_W | PTE_X)) == 0){
+
+        pagetable_t level1 = (pagetable_t)pa2;
+
+        for(int k = 0; k < 512; k++){
+          pte_t pte1 = level1[k];
+
+          if(pte1 & PTE_V){
+            uint64 va1 = va2 | ((uint64)k << 21);
+            uint64 pa1 = PTE2PA(pte1);
+
+            printf("....");
+            printf("%p: pte %p pa %p\n", va1, (uint64)pte1, pa1);
+
+            if((pte1 & (PTE_R | PTE_W | PTE_X)) == 0){
+
+              pagetable_t level0 = (pagetable_t)pa1;
+
+              for(int m = 0; m < 512; m++){
+                pte_t pte0 = level0[m];
+
+                if(pte0 & PTE_V){
+                  uint64 va0 = va1 | ((uint64)m << 12);
+                  uint64 pa0 = PTE2PA(pte0);
+
+                  printf("......");
+                  printf("%p: pte %p pa %p\n",
+                         va0, (uint64)pte0, pa0);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 #endif
 
