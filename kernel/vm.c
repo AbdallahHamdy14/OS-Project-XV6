@@ -145,7 +145,7 @@ walkaddr(pagetable_t pagetable, uint64 va)
 void
 vmprint(pagetable_t pagetable)
 {
-  printf("page table %p\n", (uint64)pagetable);
+  printf("page table %p\n", (void*)pagetable);
 
   for(int i = 0; i < 512; i++){
     pte_t pte2 = pagetable[i];
@@ -154,10 +154,7 @@ vmprint(pagetable_t pagetable)
       uint64 va2 = (uint64)i << 30;
       uint64 pa2 = PTE2PA(pte2);
 
-      for(int j = 0; j < 1; j++)
-        printf("..");
-
-      printf("%p: pte %p pa %p\n", va2, (uint64)pte2, pa2);
+      printf(" ..%p: pte %p pa %p\n", (void*)va2, (void*)pte2, (void*)pa2);
 
       if((pte2 & (PTE_R | PTE_W | PTE_X)) == 0){
 
@@ -170,8 +167,7 @@ vmprint(pagetable_t pagetable)
             uint64 va1 = va2 | ((uint64)k << 21);
             uint64 pa1 = PTE2PA(pte1);
 
-            printf("....");
-            printf("%p: pte %p pa %p\n", va1, (uint64)pte1, pa1);
+            printf(" .. ..%p: pte %p pa %p\n", (void*)va1, (void*)pte1, (void*)pa1);
 
             if((pte1 & (PTE_R | PTE_W | PTE_X)) == 0){
 
@@ -184,9 +180,8 @@ vmprint(pagetable_t pagetable)
                   uint64 va0 = va1 | ((uint64)m << 12);
                   uint64 pa0 = PTE2PA(pte0);
 
-                  printf("......");
-                  printf("%p: pte %p pa %p\n",
-                         va0, (uint64)pte0, pa0);
+                  printf(" .. .. ..%p: pte %p pa %p\n",
+                         (void*)va0, (void*)pte0, (void*)pa0);
                 }
               }
             }
